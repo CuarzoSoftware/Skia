@@ -28,15 +28,6 @@ The entire library and its modules are compiled into a **single shared library**
 - graphite
 - jpeg, png, webp, ico, bmp
 
-## Fedora
-
-Install directly from the [cuarzo/software](https://copr.fedorainfracloud.org/coprs/cuarzo/software/) COPR:
-
-```bash
-$ sudo dnf copr enable cuarzo/software
-$ sudo dnf install cz-skia cz-skia-devel
-```
-
 ## Linking
 
 The pkg-config package name is `cz-skia`.
