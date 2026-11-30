@@ -57,11 +57,11 @@ extern "C" {
             #define SKCMS_HAS_MUSTTAIL 1
         #endif
     #elif !defined(__clang__) && !defined(SKCMS_HAS_MUSTTAIL)
-        #if __has_cpp_attribute(clang::musttail)
-            #define SKCMS_HAS_MUSTTAIL 1
-        #else
-            #define SKCMS_HAS_MUSTTAIL 0
-        #endif
+        // Cuarzo: off with GCC. GCC 15 accepts [[clang::musttail]] but refuses some of these calls
+        // ("cannot tail-call: address of caller arguments taken") with distro hardening flags
+        // (e.g. Fedora's -fstack-protector-strong, -D_FORTIFY_SOURCE=3). It's only an
+        // optimization: the compiler still emits tail calls on its own where it can.
+        #define SKCMS_HAS_MUSTTAIL 0
     #endif
 #endif
 
