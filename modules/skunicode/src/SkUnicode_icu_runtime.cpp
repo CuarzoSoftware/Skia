@@ -24,6 +24,12 @@ std::unique_ptr<SkICULib> SkLoadICULib() {
         }
     }
 
+    // Without the ICU development package only the versioned soname exists (libicuuc.so.76)
+    for (int ver = 100; !dlhnd && ver >= 44; ver--) {
+        const auto path = SkStringPrintf("libicuuc.so.%d", ver);
+        dlhnd = dlopen(path.c_str(), RTLD_LAZY);
+    }
+
     if (!dlhnd) {
         SkDEBUGF("ICU loader: failed to open libicuuc.\n");
         return nullptr;
