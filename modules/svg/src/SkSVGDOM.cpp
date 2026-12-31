@@ -434,12 +434,13 @@ sk_sp<SkSVGDOM> SkSVGDOM::Builder::make(SkStream& str) const {
         return nullptr;
     }
 
-    class NullResourceProvider final : public skresources::ResourceProvider {
-        sk_sp<SkData> load(const char[], const char[]) const override { return nullptr; }
-    };
+    // By default, only the images inside of the file (data URIs) are loaded
+    sk_sp<skresources::ResourceProvider> resource_provider = fResourceProvider;
 
-    auto resource_provider = fResourceProvider ? fResourceProvider
-                                               : sk_make_sp<NullResourceProvider>();
+    if (!resource_provider) {
+        resource_provider = skresources::DataURIResourceProviderProxy::Make(
+                nullptr, skresources::ImageDecodeStrategy::kPreDecode, fFontMgr);
+    }
 
     auto factory = fTextShapingFactory ? fTextShapingFactory : SkShapers::Primitive::Factory();
 

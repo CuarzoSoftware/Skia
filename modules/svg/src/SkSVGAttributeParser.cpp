@@ -88,6 +88,11 @@ bool SkSVGAttributeParser::parseSepToken() {
     return this->advanceWhile(is_sep);
 }
 
+// Between numbers the separator is optional if the next one can't be part of the previous,
+// e.g. "translate(0-28)".
+#define PARSE_NUMBER_SEP() \
+    (this->parseSepToken() || (fCurPos < fEndPos && (*fCurPos == '-' || *fCurPos == '+' || *fCurPos == '.')))
+
 bool SkSVGAttributeParser::parseWSToken() {
     return this->advanceWhile(is_ws);
 }
@@ -564,9 +569,9 @@ bool SkSVGAttributeParser::parseViewBox(SkSVGViewBoxType* vb) {
     this->parseWSToken();
 
     bool parsedValue = false;
-    if (this->parseScalarToken(&x) && this->parseSepToken() &&
-        this->parseScalarToken(&y) && this->parseSepToken() &&
-        this->parseScalarToken(&w) && this->parseSepToken() &&
+    if (this->parseScalarToken(&x) && PARSE_NUMBER_SEP() &&
+        this->parseScalarToken(&y) && PARSE_NUMBER_SEP() &&
+        this->parseScalarToken(&w) && PARSE_NUMBER_SEP() &&
         this->parseScalarToken(&h)) {
 
         *vb = SkSVGViewBoxType(SkRect::MakeXYWH(x, y, w, h));
@@ -609,7 +614,7 @@ bool SkSVGAttributeParser::parseMatrixToken(SkMatrix* matrix) {
         SkScalar scalars[6];
         for (int i = 0; i < 6; ++i) {
             if (!(this->parseScalarToken(scalars + i) &&
-                  (i > 4 || this->parseSepToken()))) {
+                  (i > 4 || PARSE_NUMBER_SEP()))) {
                 return false;
             }
         }
@@ -627,7 +632,7 @@ bool SkSVGAttributeParser::parseTranslateToken(SkMatrix* matrix) {
             return false;
         }
 
-        if (!this->parseSepToken() || !this->parseScalarToken(&ty)) {
+        if (!PARSE_NUMBER_SEP() || !this->parseScalarToken(&ty)) {
             ty = 0.0;
         }
 
@@ -643,7 +648,7 @@ bool SkSVGAttributeParser::parseScaleToken(SkMatrix* matrix) {
             return false;
         }
 
-        if (!(this->parseSepToken() && this->parseScalarToken(&sy))) {
+        if (!(PARSE_NUMBER_SEP() && this->parseScalarToken(&sy))) {
             sy = sx;
         }
 
@@ -662,8 +667,8 @@ bool SkSVGAttributeParser::parseRotateToken(SkMatrix* matrix) {
         SkScalar cx = 0;
         SkScalar cy = 0;
         // optional [<cx> <cy>]
-        if (this->parseSepToken() && this->parseScalarToken(&cx)) {
-            if (!(this->parseSepToken() && this->parseScalarToken(&cy))) {
+        if (PARSE_NUMBER_SEP() && this->parseScalarToken(&cx)) {
+            if (!(PARSE_NUMBER_SEP() && this->parseScalarToken(&cy))) {
                 return false;
             }
         }
